@@ -1108,6 +1108,7 @@
                 "print_request_docking": true,
                 "print_ship_type": true,
                 "projectile_means_missile": false,
+                "radar_point_clouds": true,
                 "radar_type": "WC",
                 "radar_search_extra_radius": 1000.0,
                 "rotating_bracket_inner": true,
