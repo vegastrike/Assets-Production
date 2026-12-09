@@ -252,10 +252,14 @@ ELSEIF (CMAKE_SYSTEM_NAME STREQUAL Linux)
     SET(CPACK_GENERATOR "TXZ")
 
     # "DEB"
+    STRING(REPLACE "-" "~" vsUTCS_LINUX_PKG_VERSION "${vsUTCS_PKG_VERSION_STR}")
     IF (VS_CAN_BUILD_DEB)
         MESSAGE(STATUS "Configuring Debian Packaging")
         # See https://cmake.org/cmake/help/v3.3/module/CPackDeb.html
         SET(CPACK_DEBIAN_PACKAGE_NAME "vsUTCS")
+        SET(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "all")
+        SET(CPACK_DEBIAN_PACKAGE_VERSION "${vsUTCS_LINUX_PKG_VERSION}")
+        SET(CPACK_DEBIAN_PACKAGE_PROVIDES "vegastrike-upon-the-coldest-sea")
         SET(CPACK_DEBIAN_PACKAGE_MAINTAINER "maintainers@vega-strike.org")
         SET(CPACK_DEBIAN_COMPRESSION_TYPE "bzip2")
         SET(CPACK_DEBIAN_PACKAGE_DEPENDS "vega-strike")
@@ -274,6 +278,9 @@ ELSEIF (CMAKE_SYSTEM_NAME STREQUAL Linux)
         SET(CPACK_RPM_PACKAGE_LICENSE "GPLv3") # See ../LICENSE
         SET(CPACK_RPM_PACKAGE_URL "https://www.vega-strike.org")
         SET(CPACK_RPM_PACKAGE_NAME "vsUTCS")
+        SET(CPACK_RPM_PACKAGE_ARCHITECTURE "noarch")
+        SET(CPACK_RPM_PACKAGE_VERSION "${vsUTCS_LINUX_PKG_VERSION}")
+        SET(CPACK_RPM_PACKAGE_PROVIDES "vegastrike-upon-the-coldest-sea = %{version}-%{release}, vsutcs = %{version}-%{release}")
         SET(CPACK_RPM_PACKAGE_REQUIRES "Vega-Strike")
 
         # Figure out the filename
