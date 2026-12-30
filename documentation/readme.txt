@@ -68,8 +68,19 @@ Drag VegaStrike.app to the Applications directory.
 Double Click on VegaStrike.app
 
 *Linux Users*
-Install the rpm or run the Installer.
-run "vegastrike" from the terminal
+Install both the engine and the game assets from the same release.
+For DEB packages, these are vega-strike and vsutcs. For RPM packages,
+they are Vega-Strike and vsUTCS.
+
+Choose Vega Strike from the applications menu or run "vs" in a terminal.
+In both formats, the engine package installs /usr/bin/vegastrike-engine.
+The assets package installs the launcher /usr/bin/vs and the game data
+in /usr/share/vegastrike.
+
+If /usr/local/share/vegastrike also exists, "vs" uses that directory
+first. To use the packaged assets, run the engine directly with -d.
+
+    /usr/bin/vegastrike-engine -d/usr/share/vegastrike
 
 
 Once it loads, Select Campaign from the main menu.
