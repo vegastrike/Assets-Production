@@ -3,29 +3,43 @@ permissions:
   contents: read
   pull-requests: read
 
-on: [ pull_request, workflow_dispatch ]
+# Controls when the action will run.
+on:
+  pull_request:
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
 
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
+  # This workflow contains a single job called "build"
   build:
     name: Build
     # The type of runner that the job will run on
     runs-on: ${{ matrix.os }}
 
+    defaults:
+      run:
+        shell: pwsh
+
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: windows-2022
-            is-release: 0
-          - os: windows-2025
-            is-release: 0
+          - os:             windows-2022
+            is-release:     0
+          - os:             windows-2025
+            is-release:     0
 
+    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
+      # Checks out your repository under $GITHUB_WORKSPACE, so your job can access it
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install CMake
         uses: lukka/get-cmake@bfa51c43844b33e09e8759b33b95d6b66f879944 #v4.5.2
 
-      - name: Build it
+      - name: Build the code
         run: script/build.ps1
+        shell: pwsh
+        working-directory: "${{ github.workspace }}"

@@ -1,0 +1,87 @@
+name: macOS-Release
+permissions:
+  contents: write
+  pull-requests: read
+
+# Controls when the action will run.
+on:
+  release:
+    types:
+      - created
+      - edited
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        type: string
+        description: Tag of the release to create
+        required: true
+
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+  # This workflow contains a single job called "build"
+  build:
+    name: Build
+    # The type of runner that the job will run on
+    runs-on: ${{ matrix.os }}
+
+    defaults:
+      run:
+        shell: bash
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          # x86_64
+          - macOS-15-intel
+          - macOS-26-intel
+          # Apple Silicon
+          - macOS-15
+          - macOS-26
+        ARTIFACT_EXT:
+          - dmg
+
+    # Steps represent a sequence of tasks that will be executed as part of the job
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          submodules: false
+
+      - name: Extract tag name (when run on release)
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: echo "TAG_NAME=${GITHUB_REF#refs/tags/}" >> "${GITHUB_ENV}"
+
+      - name: Read tag name input (when run manually)
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: echo "TAG_NAME=${{ inputs.tag_name }}" >> "${GITHUB_ENV}"
+
+      - name: Extract short SHA
+        run: echo "SHORT_SHA=$(git rev-parse --short HEAD)" >> "${GITHUB_ENV}"
+
+      - name: Test tag name and short SHA
+        run: |
+          echo "${TAG_NAME}"
+          echo "${SHORT_SHA}"
+
+      - name: Build it and package it
+        env:
+          IS_RELEASE: 1
+        run: script/cibuild $FLAGS
+
+      - name: Upload the artifacts
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
+        with:
+          token: "${{ secrets.GITHUB_TOKEN }}"
+          files: "packages/*.${{ matrix.ARTIFACT_EXT }}"
+          tag_name: "${TAG_NAME}"
+          target_commitish: ${{ github.sha }}
+          # Tags such as v0.10.0-beta1 become prereleases.
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          generate_release_notes: true
+          overwrite_files: false
+          fail_on_unmatched_files: true
