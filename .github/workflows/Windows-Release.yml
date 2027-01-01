@@ -9,9 +9,13 @@ on:
     types:
       - created
       - edited
-
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
+    inputs:
+      tag_name:
+        type: string
+        description: Tag of the release to create
+        required: true
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
@@ -27,28 +31,40 @@ jobs:
           - os: windows-2022
             is-release: 1
             install-nsis: 0
+            ARTIFACT_EXT: exe
           - os: windows-2025
             is-release: 1
             install-nsis: 1
-
-    env:
-      TAG_NAME: '${{ github.ref_name }}'
+            ARTIFACT_EXT: exe
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 #v9.0.0
+      - name: Extract short SHA
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 #v9.0.0
         with:
           script: |
             const git_sha = context.sha.substring(0, 7)
             core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
             core.exportVariable('SHORT_SHA', git_sha);
 
+      - name: Extract tag name (when run on release)
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          "TAG_NAME=$($env:GITHUB_REF -replace '^refs/tags/', '')" >> $env:GITHUB_ENV
+
+      - name: Read tag name input (when run manually)
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          "TAG_NAME=${{ inputs.tag_name }}" >> $env:GITHUB_ENV
+
       - name: Test tag name and short SHA
         run: |
           echo "${TAG_NAME}"
           echo "${SHORT_SHA}"
 
-        # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+        # Checks out your repository under $GITHUB_WORKSPACE, so your job can access it
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -68,8 +84,14 @@ jobs:
         run: script/package.ps1
 
       - name: Upload the artifacts
-        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
-        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          files: "packages/*.*"
+          token: "${{ secrets.GITHUB_TOKEN }}"
+          files: "packages/*.${{ matrix.ARTIFACT_EXT }}"
+          tag_name: "${TAG_NAME}"
+          target_commitish: ${{ github.sha }}
+          # Tags such as v0.10.0-beta1 become prereleases.
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          generate_release_notes: true
+          overwrite_files: false
+          fail_on_unmatched_files: true
