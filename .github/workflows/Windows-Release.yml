@@ -33,14 +33,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os:             windows-2022
-            is-release:     1
-            install-nsis:   0
-            ARTIFACT_EXT:   exe
-          - os:             windows-2025
-            is-release:     1
-            install-nsis:   1
-            ARTIFACT_EXT:   exe
+          - os: windows-2022
+            is-release: 1
+            install-nsis: 0
+            ARTIFACT_EXT: exe
+          - os: windows-2025
+            is-release: 1
+            install-nsis: 1
+            ARTIFACT_EXT: exe
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
