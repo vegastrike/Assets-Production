@@ -44,12 +44,14 @@ jobs:
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      - name: Extract short SHA
+      - name: Extract short and full SHA
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 #v9.0.0
         with:
           script: |
-            const git_sha = context.sha.substring(0, 7)
-            core.exportVariable('SHORT_SHA', git_sha);
+            const git_full_sha = context.sha
+            const git_short_sha = context.sha.substring(0, 7)
+            core.exportVariable('FULL_SHA', git_full_sha);
+            core.exportVariable('SHORT_SHA', git_short_sha);
 
       - name: Extract tag name (when run on release)
         if: github.ref_type == 'tag'
@@ -63,14 +65,18 @@ jobs:
         run: |
           "TAG_NAME=${{ inputs.tag_name }}" >> $env:GITHUB_ENV
 
-      - name: Test tag name and short SHA
+      - name: Test tag name and short and full SHA
         run: |
-          echo "${TAG_NAME}"
-          echo "${SHORT_SHA}"
+          $env:TAG_NAME
+          $env:FULL_SHA
+          $env:SHORT_SHA
 
       # Checks out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - name: Checkout
+      - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          submodules: false
 
       - name: Install CMake
         uses: lukka/get-cmake@bfa51c43844b33e09e8759b33b95d6b66f879944 #v4.5.2

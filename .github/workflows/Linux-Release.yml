@@ -58,11 +58,11 @@ jobs:
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
-        with:
-          fetch-depth: 2
-          submodules: false
+      - name: Extract short and full SHA
+        shell: bash
+        run: |
+          echo "FULL_SHA=$(git rev-parse --verify HEAD)" >> "${GITHUB_ENV}"
+          echo "SHORT_SHA=$(git rev-parse --short HEAD)" >> "${GITHUB_ENV}"
 
       - name: Extract tag name (when run on release)
         if: github.ref_type == 'tag'
@@ -74,14 +74,17 @@ jobs:
         shell: bash
         run: echo "TAG_NAME=${{ inputs.tag_name }}" >> "${GITHUB_ENV}"
 
-      - name: Extract short SHA
-        shell: bash
-        run: echo "SHORT_SHA=$(git rev-parse --short HEAD)" >> "${GITHUB_ENV}"
-
-      - name: Test tag name and short SHA
+      - name: Test tag name and short and full SHA
         run: |
           echo "${TAG_NAME}"
+          echo "${FULL_SHA}"
           echo "${SHORT_SHA}"
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+        with:
+          fetch-depth: 2
+          submodules: false
 
       - name: Build and package the code
         env:
