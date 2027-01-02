@@ -9,6 +9,7 @@ permissions:
   pull-requests: read
   security-events: write
 
+# Controls when the action will run.
 on:
   push:
     branches: [ "master" ]
@@ -16,9 +17,12 @@ on:
   schedule:
     - cron: '38 20 * * 0'
 
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
+  # This workflow contains a single job called "analyze"
   analyze:
     name: Analyze (${{ matrix.language }})
+    # The type of runner that the job will run on
     runs-on: ubuntu-26.04
 
     strategy:
@@ -34,8 +38,9 @@ jobs:
         # Learn more...
         # https://docs.github.com/en/github/finding-security-vulnerabilities-and-errors-in-your-code/configuring-code-scanning#overriding-automatic-language-detection
 
+    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      - name: Checkout repository
+      - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
         with:
           fetch-depth: 2

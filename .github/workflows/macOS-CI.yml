@@ -1,0 +1,67 @@
+name: macOS-CI
+permissions:
+  contents: read
+  pull-requests: read
+
+# Controls when the action will run.
+on:
+  pull_request:
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+  # This workflow contains a single job called "build"
+  build:
+    name: Build
+    # The type of runner that the job will run on
+    runs-on: ${{ matrix.os }}
+
+    defaults:
+      run:
+        shell: bash
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          # x86_64
+          - macOS-15-intel
+          - macOS-26-intel
+          # Apple Silicon
+          - macOS-15
+          - macOS-26
+
+    # Steps represent a sequence of tasks that will be executed as part of the job
+    steps:
+      - name: Determine short and full SHA (PRs)
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          echo "FULL_SHA=$(git rev-parse --verify ${{ github.event.pull_request.head.sha }})" >> "${GITHUB_ENV}"
+          echo "SHORT_SHA=$(git rev-parse --short ${{ github.event.pull_request.head.sha }})" >> "${GITHUB_ENV}"
+
+      - name: Determine short and full SHA (when run manually)
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          echo "FULL_SHA=$(git rev-parse --verify HEAD)" >> "${GITHUB_ENV}"
+          echo "SHORT_SHA=$(git rev-parse --short HEAD)" >> "${GITHUB_ENV}"
+
+      - name: Test short and full SHA
+        run: |
+          echo "${FULL_SHA}"
+          echo "${SHORT_SHA}"
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: "${FULL_SHA}"
+          fetch-depth: 2
+          submodules: false
+
+      - name: Build the code
+        env:
+          FLAGS: ''
+          IS_RELEASE: 0
+        run: script/cibuild $FLAGS
